@@ -215,7 +215,7 @@ async def lifespan(app: FastAPI) -> AsyncGenerator[None, None]:
     _messaging_gw = await setup_channels(app, container)
 
     logger.info(
-        "Jarvis démarré",
+        "jarvis-OS démarré",
         env=settings.environment,
         llm_provider=settings.llm_provider,
         memory_dir=str(memory_dir),
@@ -242,12 +242,12 @@ async def lifespan(app: FastAPI) -> AsyncGenerator[None, None]:
                 # Bug pré-existant : telegram.stop() lève si updater jamais démarré.
                 # Cf. BACKLOG Phase C — résolution future hors-périmètre étape 2.
                 logger.warning("Telegram shutdown ignored: %s", e)
-    logger.info("Jarvis arrêté")
+    logger.info("jarvis-OS arrêté")
 
 
 # ── App ──────────────────────────────────────────────────────
 app = FastAPI(
-    title="Jarvis V3",
+    title="jarvis-OS",
     description="Assistant personnel intelligent vocal temps réel.",
     version="0.1.0",
     lifespan=lifespan,

@@ -154,7 +154,7 @@ def _dynamic_context() -> str:
 
 
 def _make_livekit_tool(jarvis_tool: object) -> lk_llm.RawFunctionTool:
-    """Wraps un Jarvis Tool comme LiveKit RawFunctionTool."""
+    """Wraps un jarvis-OS Tool comme LiveKit RawFunctionTool."""
     schema = jarvis_tool.to_claude_schema()  # type: ignore[attr-defined]
     raw_schema = {
         "name": schema["name"],
@@ -282,7 +282,7 @@ def _build_voice_tools() -> list:
     return tools
 
 
-# ─── Agent Jarvis ──────────────────────────────────────────────────────────────
+# ─── Agent jarvis-OS ──────────────────────────────────────────────────────────────
 
 
 class JarvisVoiceAgent(Agent):
@@ -316,7 +316,7 @@ def prewarm(proc: object) -> None:
         activation_threshold=0.5,
     )
     logger.info("=" * 40)
-    logger.info("✓ Jarvis vocal prêt — clique sur le micro")
+    logger.info("✓ jarvis-OS vocal prêt — clique sur le micro")
     logger.info("=" * 40)
 
 
@@ -349,12 +349,12 @@ def _build_voice_stt(env: dict) -> object:
 
     dg_key = env.get("DEEPGRAM_API_KEY", os.getenv("DEEPGRAM_API_KEY", "")).strip()
     # A missing/corrupted key fails STT silently at runtime: the mic captures audio
-    # but Jarvis never receives a transcript (mic active, no answer to voice). Surface
+    # but jarvis-OS never receives a transcript (mic active, no answer to voice). Surface
     # it loudly instead so the user can fix .env instead of chasing a ghost.
     if not dg_key or any(c.isspace() for c in dg_key) or len(dg_key) < 20:
         logger.error(
             "DEEPGRAM_API_KEY manquante ou invalide -> la reconnaissance vocale (STT) "
-            "ne fonctionnera pas : le micro capte mais Jarvis ne comprend rien. "
+            "ne fonctionnera pas : le micro capte mais jarvis-OS ne comprend rien. "
             "Corrige DEEPGRAM_API_KEY dans .env (cle brute, sans espace ni guillemet) "
             "ou bascule STT_PROVIDER=openai avec une OPENAI_API_KEY valide."
         )

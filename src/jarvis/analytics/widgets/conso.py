@@ -14,7 +14,7 @@ from jarvis.kernel.paths import MEMORY_DATA_DIR
 class ConsoWidget(WidgetBase):
     id = "conso"
     label = "Conso & Coûts"
-    description = "Coûts et tokens Jarvis sur 7 et 30 jours."
+    description = "Coûts et tokens jarvis-OS sur 7 et 30 jours."
     icon = "$"
     requires_env = []
     size = "medium"

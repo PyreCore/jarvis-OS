@@ -2,7 +2,7 @@
 # This file is part of Jarvis OS, licensed under the GNU AGPL-3.0-or-later.
 # See the LICENSE file or <https://www.gnu.org/licenses/agpl-3.0.html>.
 
-"""Widget Jarvis Stats — données internes, aucune API externe."""
+"""Widget jarvis-OS Stats — données internes, aucune API externe."""
 
 import json
 from datetime import date, timedelta
@@ -13,8 +13,8 @@ from jarvis.kernel.paths import MEMORY_DATA_DIR
 
 class JarvisStatsWidget(WidgetBase):
     id = "jarvis_stats"
-    label = "Jarvis Stats"
-    description = "Conversations, missions, tokens et coûts Jarvis."
+    label = "jarvis-OS Stats"
+    description = "Conversations, missions, tokens et coûts jarvis-OS."
     icon = "J"
     requires_env = []
     size = "medium"

@@ -38,7 +38,7 @@ def llm_config_error(cfg: Settings | None = None) -> str | None:
         name = cfg.display_name
         return (
             f"Désolé {name}, {env_name} est vide ou invalide dans .env. "
-            f"Jarvis ne peut pas joindre {backend}."
+            f"jarvis-OS ne peut pas joindre {backend}."
         )
     return None
 

@@ -23,7 +23,7 @@ SETUP_HOST = "127.0.0.1"
 load_dotenv(PROJECT_ROOT / ".env", override=False)
 ensure_runtime_layout()
 
-app = FastAPI(title="Jarvis Setup", docs_url=None, redoc_url=None)
+app = FastAPI(title="jarvis-OS Setup", docs_url=None, redoc_url=None)
 app.include_router(setup_router)
 
 

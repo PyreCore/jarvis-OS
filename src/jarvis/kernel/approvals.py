@@ -5,7 +5,7 @@
 """Système d'approbation par catégorie — loader kernel.
 
 Chaque catégorie peut être : "always", "ask", "never"
-  always → Jarvis exécute sans demander
+  always → jarvis-OS exécute sans demander
   ask    → Demande confirmation avant d'exécuter
   never  → Refuse d'exécuter cette catégorie
 

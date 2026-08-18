@@ -276,7 +276,7 @@ FIX :
 
 
 def main() -> int:
-    print(_c("2", "Vérification de l'environnement Jarvis…"), file=sys.stderr)
+    print(_c("2", "Vérification de l'environnement jarvis-OS…"), file=sys.stderr)
 
     fatal = False
     for chk in (check_python, check_deps, check_env, check_port):

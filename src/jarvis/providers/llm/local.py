@@ -25,7 +25,7 @@ def _strip_think(text: str) -> str:
 
 
 def _claude_tools_to_ollama(tools: list[dict]) -> list[dict]:
-    """Convertit le schéma d'outils interne Jarvis (format Claude) vers le format Ollama/OpenAI.
+    """Convertit le schéma d'outils interne jarvis-OS (format Claude) vers le format Ollama/OpenAI.
 
     Entrée  : [{"name": "...", "description": "...", "input_schema": {...}}]
     Sortie  : [{"type": "function", "function": {"name", "description", "parameters"}}]
