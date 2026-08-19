@@ -47,7 +47,8 @@ class DiscordChannel(ChannelAdapter):
     def __init__(self) -> None:
         self._dispatch_cb: DispatchCallback | None = None
         self._token = os.getenv("DISCORD_BOT_TOKEN", "")
-        self._owner_id = int(os.getenv("DISCORD_OWNER_ID", "0"))
+        _raw_owner = os.getenv("DISCORD_OWNER_ID", "0").strip()
+        self._owner_id = int(_raw_owner) if _raw_owner else 0
         self._client: discord.Client | None = None  # type: ignore[name-defined]
 
     # ── ChannelAdapter ────────────────────────────────────────────────────────

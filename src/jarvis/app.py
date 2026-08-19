@@ -294,6 +294,11 @@ app.include_router(google_oauth_router)
 app.include_router(budget_router)
 app.include_router(routines_router)
 
+# ── [WEBHOOKS] ──────────────────────────────────────────────────────────────
+from jarvis.interfaces.api.webhooks import router as webhooks_router  # noqa: E402
+
+app.include_router(webhooks_router)
+
 # ── [PHASE 6] Curator + Command Center routes
 from jarvis.interfaces.api.curator import router as curator_router  # noqa: E402
 

@@ -28,7 +28,7 @@ from loguru import logger
 
 # ── Flag module ───────────────────────────────────────────────────────────────
 # Lu depuis l'env — default OFF pour ne pas impacter les installations existantes.
-ROUTINES_ENABLED: bool = os.getenv("ROUTINES_ENABLED", "false").lower() == "true"
+ROUTINES_ENABLED: bool = os.getenv("ROUTINES_ENABLED", "true").lower() == "true"
 
 _STORE_PATH: Path = Path(os.getenv("ROUTINES_STORE_PATH", "data/routines.json"))
 _CATCH_UP_MAX: int = int(os.getenv("ROUTINES_CATCH_UP_MAX", "3"))

@@ -99,7 +99,16 @@ class TelegramChannel(ChannelAdapter):
         self._legacy_gateway = gateway
         self._dispatch_cb: DispatchCallback | None = None
         self._token = os.getenv("TELEGRAM_BOT_TOKEN", "")
-        self._owner_id = int(os.getenv("TELEGRAM_OWNER_ID", "0"))
+        _raw_owner = os.getenv("TELEGRAM_OWNER_ID", "0").strip()
+        self._owner_id = int(_raw_owner) if _raw_owner else 0
+        # Multi-utilisateurs : liste d'IDs autorisés (séparés par virgules)
+        _allowed = os.getenv("ALLOWED_USERS", "")
+        self._allowed_users: set[int] = {
+            int(uid.strip()) for uid in _allowed.split(",") if uid.strip().isdigit()
+        }
+        # L'owner est toujours autorisé
+        if self._owner_id:
+            self._allowed_users.add(self._owner_id)
         self._app: Application | None = None  # type: ignore[type-arg]
         self._started = False
 
@@ -131,7 +140,8 @@ class TelegramChannel(ChannelAdapter):
         await self._app.start()
         await self._app.updater.start_polling(drop_pending_updates=True)
         self._started = True
-        logger.info("Canal Telegram démarré")
+        user_count = len(self._allowed_users)
+        logger.info("Canal Telegram démarré ({} utilisateur(s) autorisé(s))", user_count)
 
     async def _on_error(self, update: object, context: object) -> None:
         """Dégrade les NetworkError hors-ligne en DEBUG pour éviter le spam de logs."""
@@ -179,6 +189,11 @@ class TelegramChannel(ChannelAdapter):
     # ── Handlers internes ─────────────────────────────────────────────────────
 
     def _is_owner(self, update: Update) -> bool:  # type: ignore[name-defined]
+        uid = update.effective_user.id
+        return uid in self._allowed_users or uid == self._owner_id
+
+    def _is_admin(self, update: Update) -> bool:  # type: ignore[name-defined]
+        """Seul l'owner peut exécuter les commandes admin (status, initiatives)."""
         return update.effective_user.id == self._owner_id
 
     async def _on_message(
@@ -230,13 +245,20 @@ class TelegramChannel(ChannelAdapter):
         ctx: ContextTypes.DEFAULT_TYPE,  # type: ignore[name-defined]
     ) -> None:
         if not self._is_owner(update):
+            await update.message.reply_text("⛔ Accès non autorisé.")
             return
+        is_admin = self._is_admin(update)
+        cmd_lines = (
+            "/status — état du système\n"
+            "/initiatives — tes initiatives en attente\n"
+            "/help — toutes les commandes"
+            if is_admin else
+            "/help — commandes disponibles"
+        )
         await update.message.reply_text(
             f"🤖 *{settings.display_assistant_name} connecté.*\n\n"
             "Envoie-moi n'importe quel message ou utilise les commandes :\n"
-            "/status — état du système\n"
-            "/initiatives — tes initiatives en attente\n"
-            "/help — toutes les commandes",
+            f"{cmd_lines}",
             parse_mode="Markdown",
         )
 
@@ -245,7 +267,8 @@ class TelegramChannel(ChannelAdapter):
         update: Update,  # type: ignore[name-defined]
         ctx: ContextTypes.DEFAULT_TYPE,  # type: ignore[name-defined]
     ) -> None:
-        if not self._is_owner(update):
+        if not self._is_admin(update):
+            await update.message.reply_text("⛔ Réservé à l'admin.")
             return
         try:
             import httpx
@@ -270,7 +293,8 @@ class TelegramChannel(ChannelAdapter):
         update: Update,  # type: ignore[name-defined]
         ctx: ContextTypes.DEFAULT_TYPE,  # type: ignore[name-defined]
     ) -> None:
-        if not self._is_owner(update):
+        if not self._is_admin(update):
+            await update.message.reply_text("⛔ Réservé à l'admin.")
             return
         try:
             import httpx
@@ -299,19 +323,27 @@ class TelegramChannel(ChannelAdapter):
         ctx: ContextTypes.DEFAULT_TYPE,  # type: ignore[name-defined]
     ) -> None:
         if not self._is_owner(update):
+            await update.message.reply_text("⛔ Accès non autorisé.")
             return
+        is_admin = self._is_admin(update)
         text = (
             f"🤖 *{settings.display_assistant_name} — Commandes Telegram*\n\n"
-            "*/status* — état de tous les composants\n"
-            "*/initiatives* — liste des initiatives en attente\n"
             "*/help* — cette aide\n\n"
             f"*Message libre* — parle à {settings.display_assistant_name} normalement :\n"
             '• _"Quelle est la météo à Lyon ?"\n'
             '• "Lance le preset travail"\n'
             '• "Mets du Booba sur Spotify"\n'
             '• "Quelles sont mes tâches du jour ?"\n'
-            '• "État de mon impression 3D ?"_\n\n'
-            "📄 Code source (AGPL-3.0) : https://github.com/Grominet95/jarvis-OS"
+            '• "État de mon impression 3D ?"_\n'
+        )
+        if is_admin:
+            text += (
+                "\n*Commandes admin :*\n"
+                "*/status* — état de tous les composants\n"
+                "*/initiatives* — liste des initiatives en attente\n"
+            )
+        text += (
+            "\n📄 Code source (AGPL-3.0) : https://github.com/PyreCore/jarvis-OS"
         )
         await update.message.reply_text(
             text, parse_mode="Markdown", disable_web_page_preview=True

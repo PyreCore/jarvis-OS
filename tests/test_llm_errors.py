@@ -15,6 +15,7 @@ from jarvis.kernel.settings import Settings
 
 def test_llm_config_error_missing_anthropic_key() -> None:
     cfg = Settings(
+        llm_provider="api",
         user_firstname="Test",
         api_backend="anthropic",
         anthropic_api_key=SecretStr(""),
@@ -26,6 +27,7 @@ def test_llm_config_error_missing_anthropic_key() -> None:
 
 def test_llm_config_error_ok_when_key_present() -> None:
     cfg = Settings(
+        llm_provider="api",
         user_firstname="Test",
         api_backend="anthropic",
         anthropic_api_key=SecretStr("sk-ant-api03-" + "x" * 40),
